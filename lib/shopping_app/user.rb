@@ -9,7 +9,7 @@ class User
 
   def initialize(name)
     @name = name
-    @wallet = Wallet.new(self) # UserインスタンスまたはUserを継承したクラスのインスタンスは生成されると、自身をオーナーとするウォレットを持ちます。
+    @wallet = Wallet.new(self) # When a User instance, or a subclass of User, is created, it is given a Wallet whose owner is itself.
   end
 
 end

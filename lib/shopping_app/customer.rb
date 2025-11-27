@@ -5,8 +5,8 @@ class Customer < User
   attr_reader :cart
 
   def initialize(name)
-    super(name) # superの役割について確認したい場合は[https://diver.diveintocode.jp/curriculums/2360]のテキストを参考にしてください。
-    @cart = Cart.new(self) # Customerインスタンスは生成されると、自身をオーナーとするカートを持ちます。
+    super(name) # If you want to check the role of `super`, refer to the text at [https://diver.diveintocode.jp/curriculums/2360].
+    @cart = Cart.new(self) # When a Customer instance is created, it is given a Cart whose owner is itself.
   end
 
 end

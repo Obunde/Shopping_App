@@ -1,7 +1,9 @@
 require_relative "item_manager"
+require_relative "ownable"
 
 class Cart
   include ItemManager
+  include Ownable
 
   def initialize(owner)
     self.owner = owner
@@ -9,9 +11,12 @@ class Cart
   end
 
   def items
-    # Cartにとってのitemsは自身の@itemsとしたいため、ItemManagerのitemsメソッドをオーバーライドします。
-    # CartインスタンスがItemインスタンスを持つときは、オーナー権限の移譲をさせることなく、自身の@itemsに格納(Cart#add)するだけだからです。
+    # We override the ItemManager's items method because
+    # for Cart, we want items to refer to its own @items.
+    # When a Cart instance holds Item instances, we just store
+    # them in @items (using Cart#add) without delegating ownership.
     @items
+    
   end
 
   def add(item)
@@ -23,17 +28,28 @@ class Cart
   end
 
   def check_out
-    return if owner.wallet.balance < total_amount
-  # ## 要件
-  #   - カートの中身（Cart#items）のすべてのアイテムの購入金額が、カートのオーナーのウォレットからアイテムのオーナーのウォレットに移されること。
-  #   - カートの中身（Cart#items）のすべてのアイテムのオーナー権限が、カートのオーナーに移されること。
-  #   - カートの中身（Cart#items）が空になること。
+    if owner.wallet.balance < total_amount
+      puts "Insufficient balance in wallet."
+      return
+    end
+    # ## Requirements
+    #   - The purchase price of all items in the cart (Cart#items) should be transferred
+    #     from the cart owner's wallet to the item owners' wallets.
+    #   - The ownership of all items in the cart (Cart#items) should be transferred
+    #     to the cart owner.
+    #   - The contents of the cart (Cart#items) should become empty.
 
-  # ## ヒント
-  #   - カートのオーナーのウォレット ==> self.owner.wallet
-  #   - アイテムのオーナーのウォレット ==> item.owner.wallet
-  #   - お金が移されるということ ==> (？)のウォレットからその分を引き出して、(？)のウォレットにその分を入金するということ
-  #   - アイテムのオーナー権限がカートのオーナーに移されること ==> オーナーの書き換え(item.owner = ?)
+    # ## Hints
+    #   - Cart owner's wallet ==> self.owner.wallet
+    #   - Item owner's wallet ==> item.owner.wallet
+    #   - Transferring money ==> withdraw from (?)'s wallet and deposit to (?)'s wallet
+    #   - Transfer ownership of the item to the cart owner ==> change item.owner (item.owner = ?)
+    @items.each do |item|
+      item.owner.wallet.deposit(item.price)
+      self.owner.wallet.withdraw(item.price)
+      item.owner = self.owner
+    end
+    @items.clear  
   end
 
 end

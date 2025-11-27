@@ -1,21 +1,25 @@
-# モジュールの役割について確認したい場合は[https://diver.diveintocode.jp/curriculums/2360]のテキストを参考にしてください。
+# If you want to check the role of modules, refer to the text at [https://diver.diveintocode.jp/curriculums/2360]
 require "kosi"
 require_relative "item"
 
-# このモジュールをインクルードすると、自身の所有するItemインスタンスを操れるようになります。
+# Including this module allows you to manage the Item instances you own.
 module ItemManager
-  def items # 自身の所有する（自身がオーナーとなっている）全てのItemインスタンスを返します。
-    Item.all.select{|item| item.owner == self }
+  def items 
+    # Returns all Item instances that you own (where you are the owner).
+    Item.all.select { |item| item.owner == self }
   end
 
-  def pick_items(number, quantity) # numberと対応した自身の所有するItemインスタンスを指定されたquantitiy分返します。
-    items = stock.find{|stock| stock[:label][:number] == number }&.dig(:items)
+  def pick_items(number, quantity) 
+    # Returns the specified quantity of your Item instances corresponding to the given number.
+    items = stock.find { |stock| stock[:label][:number] == number }&.dig(:items)
     return if items.nil? || items.size < quantity
     items.slice(0, quantity)
   end
 
-  def items_list # 自身の所有するItemインスタンスの在庫状況を、["番号", "商品名", "金額", "数量"]という列でテーブル形式にして出力します。
-    kosi = Kosi::Table.new({header: %w{商品番号 商品名 金額 数量}}) # Gemgileに"kosi"のURLを記載
+  def items_list 
+    # Outputs the stock status of your Item instances in a table format with 
+    # columns ["Number", "Item Name", "Price", "Quantity"].
+    kosi = Kosi::Table.new({ header: %w{Product-Number Product-Name Price Quantity} }) # The Gem "kosi" URL should be referenced
     print kosi.render(
       stock.map do |stock|
         [
@@ -30,9 +34,10 @@ module ItemManager
 
   private
 
-  def stock # 自身の所有するItemインスタンスの在庫状況を返します。
+  def stock 
+    # Returns the stock status of your Item instances.
     items
-      .group_by{|item| item.label } # Item#labelで同じ値を返すItemインスタンスで分類します。
+      .group_by { |item| item.label } # Group Item instances with the same Item#label
       .map do |label_and_items|
         {
           label: {
@@ -40,7 +45,7 @@ module ItemManager
             name: label_and_items[0][:name],
             price: label_and_items[0][:price],
           },
-          items: label_and_items[1], # このitemsの中に、分類されたItemインスタンスを格納します。
+          items: label_and_items[1], # Stores the grouped Item instances in this items array
         }
       end
   end
